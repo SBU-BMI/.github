@@ -22,7 +22,7 @@ notify() {
 tmp=$(mktemp -d)
 trap 'rc=$?; rm -rf "$tmp"; [ $rc -eq 0 ] || notify "FAILED. See $log"' EXIT
 
-for tool in git gh claude; do
+for tool in git gh claude jq; do
   command -v "$tool" >/dev/null || { echo "missing: $tool"; exit 1; }
 done
 gh auth status >/dev/null
@@ -37,8 +37,12 @@ fi
 gh repo clone SBU-BMI/.github "$tmp/repo" -- -q --depth 1
 cd "$tmp/repo"
 
-gh repo list SBU-BMI --limit 300 --visibility public \
+limit=300
+gh repo list SBU-BMI --limit "$limit" --visibility public \
   --json name,description,isArchived,isFork,pushedAt > "$tmp/repos.json"
+# gh stops at --limit without a warning. A cut-off list makes real repos look deleted.
+count=$(jq length "$tmp/repos.json")
+[ "$count" -lt "$limit" ] || { echo "repo list hit --limit $limit; raise it"; exit 1; }
 
 # Claude gets read, edit and `gh repo view` only. Its final message becomes the PR body.
 claude -p --allowedTools 'Read,Edit,Bash(gh repo view:*)' --max-turns 60 > "$tmp/body.md" < "$tmp/repos.json" \
@@ -74,7 +78,8 @@ if [ -z "$changed" ]; then
 fi
 [ "$changed" = " M profile/README.md" ] || { echo "unexpected changes:"; echo "$changed"; exit 1; }
 
-branch="readme-audit-$(date +%F)"
+# Time in the name: a second run on the same day must not reuse a pushed branch.
+branch="readme-audit-$(date +%F-%H%M%S)"
 git switch -q -c "$branch"
 git commit -q -m "docs: README audit $(date +%F)" -- profile/README.md
 git -c credential.helper='!gh auth git-credential' push -q origin "$branch"
