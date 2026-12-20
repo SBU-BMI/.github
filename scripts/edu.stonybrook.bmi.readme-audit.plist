@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>edu.stonybrook.bmi.readme-audit</string>
+  <!-- launchd does not expand ~ or $HOME, so a shell does it. Edit the path if the repo moves. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-c</string>
+    <string>exec "$HOME/Documents/trabajo/.github/scripts/readme-audit.sh" "$@"</string>
+    <string>readme-audit</string>
+  </array>
+  <!-- Jan 1 and Jul 1, 09:00 local time. A run missed during sleep starts on wake. -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict>
+      <key>Month</key><integer>1</integer>
+      <key>Day</key><integer>1</integer>
+      <key>Hour</key><integer>9</integer>
+      <key>Minute</key><integer>0</integer>
+    </dict>
+    <dict>
+      <key>Month</key><integer>7</integer>
+      <key>Day</key><integer>1</integer>
+      <key>Hour</key><integer>9</integer>
+      <key>Minute</key><integer>0</integer>
+    </dict>
+  </array>
+</dict>
+</plist>
