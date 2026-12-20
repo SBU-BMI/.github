@@ -4,14 +4,18 @@
 <dict>
   <key>Label</key>
   <string>edu.stonybrook.bmi.readme-audit</string>
-  <!-- launchd does not expand ~ or $HOME, so a shell does it. Edit the path if the repo moves. -->
+  <!-- launchd does not expand ~ or $HOME, so a shell does it. The script is an installed copy:
+       macOS privacy rules stop launchd jobs from running files under ~/Documents. -->
   <key>ProgramArguments</key>
   <array>
     <string>/bin/zsh</string>
     <string>-c</string>
-    <string>exec "$HOME/Documents/trabajo/.github/scripts/readme-audit.sh" "$@"</string>
+    <string>exec "$HOME/.local/bin/sbu-bmi-readme-audit.sh" "$@"</string>
     <string>readme-audit</string>
   </array>
+  <!-- Errors from before the script starts its own log land here. -->
+  <key>StandardErrorPath</key>
+  <string>/tmp/sbu-bmi-readme-audit.launchd.err</string>
   <!-- Jan 1 and Jul 1, 09:00 local time. A run missed during sleep starts on wake. -->
   <key>StartCalendarInterval</key>
   <array>

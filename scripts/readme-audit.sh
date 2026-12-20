@@ -2,7 +2,10 @@
 # Twice-yearly audit of profile/README.md against the repos in the SBU-BMI org.
 # Claude edits the README; this script opens a pull request for review.
 # Started by launchd (scripts/edu.stonybrook.bmi.readme-audit.plist), or by hand.
-#   --check   verify tools, logins and repo state, then stop. Changes nothing.
+# Works in a fresh temporary clone, so it never touches a checkout you are working in.
+# launchd runs a copy in ~/.local/bin: macOS blocks background jobs from ~/Documents.
+# Copy it there again after you change this file.
+#   --check   verify tools, logins and repo access, then stop. Changes nothing.
 set -euo pipefail
 
 # launchd starts jobs with a bare PATH.
@@ -19,13 +22,11 @@ notify() {
 tmp=$(mktemp -d)
 trap 'rc=$?; rm -rf "$tmp"; [ $rc -eq 0 ] || notify "FAILED. See $log"' EXIT
 
-cd "$(dirname "$0")/.."
-
 for tool in git gh claude; do
   command -v "$tool" >/dev/null || { echo "missing: $tool"; exit 1; }
 done
 gh auth status >/dev/null
-[ -z "$(git status --porcelain)" ] || { echo "working tree not clean; refusing to run"; exit 1; }
+gh repo view SBU-BMI/.github --json name >/dev/null
 
 if [ "${1:-}" = --check ]; then
   notify "Check passed."
@@ -33,8 +34,8 @@ if [ "${1:-}" = --check ]; then
   exit 0
 fi
 
-git switch -q main
-git pull -q --ff-only
+gh repo clone SBU-BMI/.github "$tmp/repo" -- -q --depth 1
+cd "$tmp/repo"
 
 gh repo list SBU-BMI --limit 300 --visibility public \
   --json name,description,isArchived,isFork,pushedAt > "$tmp/repos.json"
@@ -76,9 +77,8 @@ fi
 branch="readme-audit-$(date +%F)"
 git switch -q -c "$branch"
 git commit -q -m "docs: README audit $(date +%F)" -- profile/README.md
-git push -q -u origin "$branch"
-url=$(gh pr create --title "README audit $(date +%F)" --body-file "$tmp/body.md")
-git switch -q main
+git -c credential.helper='!gh auth git-credential' push -q origin "$branch"
+url=$(gh pr create --head "$branch" --title "README audit $(date +%F)" --body-file "$tmp/body.md")
 
 echo "$url"
 notify "Pull request ready: $url"
