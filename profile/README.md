@@ -58,6 +58,7 @@ Website: [bmi.stonybrookmedicine.edu](http://bmi.stonybrookmedicine.edu)
 | [imagebox](https://github.com/SBU-BMI/imagebox) | Client library for slicing large images stored in Box. |
 | [featurescape](https://github.com/SBU-BMI/featurescape) | Interactive web exploration of image feature landscapes. |
 | [spark-gis](https://github.com/SBU-BMI/spark-gis) | SparkGIS spatial query engine on Apache Spark. |
+| [org-checkup](https://github.com/SBU-BMI/org-checkup) | Health report for a GitHub organization: stale PRs, missing CI or licenses, and end-of-life Docker base images. |
 
 ## Funding
 
